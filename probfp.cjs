@@ -17,6 +17,17 @@
 //   rp-myhunt250-1112(장부 8474): 나만의 사냥터 4단계(레벨 250) = 단계 4 C·M|rare_t4 줄(배율 = hunt250 HP ÷ hunt200 HP · 1~1.5로 자름 · 1보다 큼) +
 //     M|<kind>_t4|<아이템>|<ppm>|<고르는 개수> = MyHuntDropTable tier 칸 4 줄(4단계에만 고르는 120제 장비·펫 장비 주문서 · ppm = rate × dropRate — 4단계 배율은 C 줄) · 줄 모양 같아 버전 그대로
 //   rp-prob-nodrop(오너 2026-09-30): 게임 창 = 주문서·캐시 확률만, 몬스터·보스 드롭 확률은 길라잡이에 → 드롭 줄은 전체 지문(이 저장소)에만.
+//   강화 기능 줄(아래 F·R·L·E·V·C 종류) = 그 기능이 열린 판에서만 게임이 붙임 — F·R·L·E 줄이 붙으면 판 이름 mc-prob-v5 · mc-prob-scroll-v4 ·
+//     V 줄이 붙으면 mc-prob-v6 · mc-prob-scroll-v5(게임 ProbLogic.Version·ScrollVersion과 같음 · 새 줄은 전부 창 [주문서] 탭 끝 묶음이라 주문서 지문에도 들어감)
+//   스타포스(rp-sfeq-prob-1017 · 표 = StarForceTable.csv · StarForceCapTable.csv):
+//     F|<지금 별 n>|<성공 기준 1~10000 중 이하>|<파괴 구간 칸 수>|<keep|down>|<하락 바닥>|<비용 배수>  StarForceTable 0..끝(StarForceLogic.Row·Outcome)
+//     R|<지금 별 n>|<0성 초기화 칸 수>|<1성 하락 칸 수>  F 줄마다(rp-starforce-rework-plan-1125 · 네 확률 — 성공 다음 파괴 칸 · 그다음 초기화 · 그다음 하락 · 나머지 유지)
+//     L|<착용 레벨 하한>|<최대 별>  StarForceCapTable 띠마다(표 끝으로 자름) · C|starforceK|<K×1000> · C|starforceMinCost|<최소 비용>(StarForceLogic.K·MinCost)
+//     · C|starforceLvRef|<기준 레벨>(StarForceLogic.LvRef > 0일 때만 — 레벨³ 곡선 · rp-meso-sink-plan-1024)
+//   장비 슬롯 강화(표 = EquipSlotTable.csv — 공개 저장소 · 게임 저장소 안에서는 EquipSlotLogic 상수):
+//     E|<별 n>|<성공 기준>|<실패하면 별>|<n성 시도 비용>|<n성 돌려받기>  n = 1~20 · 실패하면 별 = max(0, n − 2)(1성 하락) · 비용 = 1,000만 고정 · 돌려받기 = 0
+//       (EquipSlotLogic.FailTo·CostOf(TryCost)·RefundOf·RateBpPublic·TopStar · rp-eqslot-fail-1star-1025)
+//   장비 레벨업(rp-d211-timestone-prob · 표 = TimeLevelTable.csv): V|<부위>|<레벨>|<시간의 돌 개수>|<칸 a·s·h·d>|<하한>|<상한> + C|lvupMinTier · C|lvupMaxLv · C|lvupMeso|<부위>|<레벨>|<메소> · C|lvupMesoCurve
 // 규칙 = Docs/research/prob/spec.md.
 const fs = require("fs");
 const path = require("path");
@@ -24,8 +35,17 @@ const crypto = require("crypto");
 
 const VERSION_BASE = "mc-prob-v4";
 const SCROLL_VERSION_BASE = "mc-prob-scroll-v3";
+const VERSION_DEV = "mc-prob-v5";
+const SCROLL_VERSION_DEV = "mc-prob-scroll-v4";
+const VERSION_LV = "mc-prob-v6";
+const SCROLL_VERSION_LV = "mc-prob-scroll-v5";
 let VERSION = VERSION_BASE;
 let SCROLL_VERSION = SCROLL_VERSION_BASE;
+// 스타포스 비용 배수 K·최소 비용·레벨 곡선 기준(StarForceLogic.K·MinCost·LvRef) — 게임 저장소 안이면 그 .mlua 값과 맞대어 다르면 경고(공개 저장소엔 .mlua가 없어 이 값 그대로)
+//   rp-meso-sink-plan-1024: K 4 → 12 + 레벨³ 기준 LvRef 120
+const SF = { K: 12, MinCost: 1000, LvRef: 120 };
+// 장비 레벨업 대상 최소 단계·끝 레벨·메소 곡선(TimeStoneLogic.MinTier·MaxLv·MesoCurve)
+const LV = { MinTier: 120, MaxLv: 5, MesoCurve: 3 };
 const argDir = process.argv.indexOf("--dir") >= 0 ? process.argv[process.argv.indexOf("--dir") + 1] : null;
 const GAME = path.join(__dirname, "..", "..", "..");
 const LOCAL = path.join(__dirname, "tables");
@@ -41,6 +61,9 @@ const SRC = {
   MyHuntDropTable: "RootDesk/MyDesk/MyHunt/MyHuntDropTable.csv",
   PetScrollTable: "RootDesk/MyDesk/Pet/PetScrollTable.csv",
   MobSpecTable: "RootDesk/MyDesk/MobSpec/MobSpecTable.csv",
+  StarForceTable: "RootDesk/MyDesk/StarForce/StarForceTable.csv",
+  StarForceCapTable: "RootDesk/MyDesk/StarForce/StarForceCapTable.csv",
+  TimeLevelTable: "RootDesk/MyDesk/TimeStone/TimeLevelTable.csv",
 };
 const testView = process.argv.includes("--test");
 function tablePath(name) {
@@ -221,6 +244,30 @@ function build() {
     rows.push(line);
     srows.push(line);
   }
+  // 강화 기능 줄(ProbLogic.SfLines·EqLines·LvLines) — 열린 기능만(openFeatures) · 닫힌 판엔 줄 0 · 판 이름도 그대로
+  VERSION = VERSION_BASE;
+  SCROLL_VERSION = SCROLL_VERSION_BASE;
+  const open = openFeatures();
+  const ext = [];
+  let lvOn = false;
+  if (open.sf) ext.push(...sfLines());
+  if (open.eq) ext.push(...eqLines());
+  if (open.lv) {
+    const lv = lvLines();
+    if (lv.length > 0) lvOn = true;
+    ext.push(...lv);
+  }
+  for (const line of ext) {
+    rows.push(line);
+    srows.push(line);
+  }
+  if (lvOn) {
+    VERSION = VERSION_LV;
+    SCROLL_VERSION = SCROLL_VERSION_LV;
+  } else if (ext.length > 0) {
+    VERSION = VERSION_DEV;
+    SCROLL_VERSION = SCROLL_VERSION_DEV;
+  }
   // Lua table.sort(문자열) = 바이트 순
   const byte = (a, b) => Buffer.compare(Buffer.from(a, "utf8"), Buffer.from(b, "utf8"));
   rows.sort(byte);
@@ -229,6 +276,91 @@ function build() {
   const stext = SCROLL_VERSION + "\n" + srows.join("\n");
   const sha = (t) => crypto.createHash("sha256").update(t, "utf8").digest("hex");
   return { rows, text, sha: sha(text), scroll: { rows: srows, text: stext, sha: sha(stext) } };
+}
+
+// 강화 기능 열림 — 게임 저장소: --dev · --test(--closed·--live 없이) = 다 열림 · --live = 라이브 판에 그 기능 폴더가 남는지(liveOpen) · 그 밖(기본·--closed) = 다 닫힘
+//   공개 저장소: 그 기능 표가 tables/(또는 --dir)에 있으면 열림 — 공개 폴더엔 라이브 판에서 열린 기능 표만 들어감(build_public)
+function openFeatures() {
+  const has = (name) => fs.existsSync(path.join(argDir || LOCAL, name + ".csv"));
+  const open = { sf: false, eq: false, lv: false };
+  open.sf = has("StarForceTable");
+  open.eq = has("EquipSlotTable");
+  open.lv = has("TimeLevelTable");
+  return open;
+}
+// 스타포스 — StarForceLogic.Load: from 0부터 이어진 줄만(top) · 성공·파괴 ×100 반올림(Outcome 칸) · fail 없으면 keep · floor·costW = 내림
+function sfLines() {
+  const out = [];
+  const rowsByFrom = {};
+  for (const r of csv("StarForceTable")) {
+    const from = r.from === "" ? -1 : Math.floor(num(r.from));
+    if (from >= 0) rowsByFrom[from] = r;
+  }
+  let top = 0;
+  while (rowsByFrom[top]) top++;
+  if (top === 0) console.error("⚠ StarForceTable 없음 — 스타포스 줄 0");
+  for (let f = 0; f < top; f++) {
+    const r = rowsByFrom[f];
+    const bp = Math.floor(num(r.success) * 100 + 0.5);
+    const dbp = Math.floor(num(r.destroy) * 100 + 0.5);
+    out.push(`F|${f}|${bp}|${dbp}|${r.fail || "keep"}|${Math.floor(num(r.floor))}|${Math.floor(num(r.costW))}`);
+    // rp-starforce-rework-plan-1125: R|<별>|<0성 초기화 칸>|<1성 하락 칸>(StarForceLogic.Parse·DownAt — down 칸 없음 = fail down이면 성공·파괴·초기화 밖 전부 · floor 이하 별 = 0)
+    const rbp = Math.floor(num(r.reset || "0") * 100 + 0.5);
+    let dn = r.down === undefined || r.down === "" ? (r.fail === "down" ? Math.max(0, 100 - num(r.success) - num(r.destroy) - num(r.reset || "0")) : 0) : num(r.down);
+    if (f <= Math.floor(num(r.floor))) dn = 0;
+    out.push(`R|${f}|${rbp}|${Math.floor(dn * 100 + 0.5)}`);
+  }
+  if (top > 0) {
+    const caps = csv("StarForceCapTable")
+      .filter((r) => r.lvMin !== "" && Math.floor(num(r.lvMin)) >= 0)
+      .map((r) => ({ lv: Math.floor(num(r.lvMin)), max: Math.floor(num(r.maxStar)) }))
+      .sort((a, b) => a.lv - b.lv);
+    for (const c of caps) out.push(`L|${c.lv}|${Math.min(c.max, top)}`);
+    out.push(`C|starforceK|${Math.floor(SF.K * 1000 + 0.5)}`);
+    out.push(`C|starforceMinCost|${SF.MinCost}`);
+    if (SF.LvRef > 0) out.push(`C|starforceLvRef|${SF.LvRef}`);
+  }
+  return out;
+}
+// 장비 슬롯 강화 — n성 시도 = roll ≤ 성공 기준이면 n성 · 아니면 1성 하락(0성 아래 없음) · 비용 = 한 번 비용 · 돌려받기 = 0
+function eqLines() {
+  return csv("EquipSlotTable").filter((r) => r.star !== "").map((r) => `E|${Math.floor(num(r.star))}|${Math.floor(num(r.success))}|${Math.floor(num(r.failTo))}|${Math.floor(num(r.cost))}|${Math.floor(num(r.refund))}`);
+}
+// 장비 레벨업 — TimeStoneLogic.Load·Top: slot·lv(≥ 1) 줄 · 부위 끝 = min(MaxLv, 1부터 이어진 줄 수) · 칸 a = atk · s = main · h = hp · d = def(빈 칸 = 0 · 내림)
+//   상한 0인 칸 = 굴리지 않아 줄 없음 · 줄이 하나라도 있으면 C|lvupMinTier · C|lvupMaxLv · C|lvupMeso… · C|lvupMesoCurve(ProbLogic.LvLines)
+function lvLines() {
+  const out = [];
+  const rows = {};
+  for (const r of csv("TimeLevelTable")) {
+    const lv = Math.floor(num(r.lv));
+    if (r.slot && lv >= 1) rows[r.slot + ":" + lv] = r;
+  }
+  const slots = [...new Set(Object.values(rows).map((r) => r.slot))].sort((a, b) => Buffer.compare(Buffer.from(a, "utf8"), Buffer.from(b, "utf8")));
+  const COL = { a: "atk", s: "main", h: "hp", d: "def" };
+  for (const slot of slots) {
+    let n = 0;
+    while (rows[slot + ":" + (n + 1)]) n++;
+    const top = Math.min(LV.MaxLv, n);
+    for (let lv = 1; lv <= top; lv++) {
+      const r = rows[slot + ":" + lv];
+      for (const k of ["a", "s", "h", "d"]) {
+        const lo = Math.floor(num(r[COL[k] + "Lo"])), hi = Math.floor(num(r[COL[k] + "Hi"]));
+        if (hi > 0) out.push(`V|${slot}|${lv}|${Math.floor(num(r.stones))}|${k}|${lo}|${hi}`);
+      }
+    }
+  }
+  if (out.length === 0) return out;
+  out.push(`C|lvupMinTier|${LV.MinTier}`);
+  out.push(`C|lvupMaxLv|${LV.MaxLv}`);
+  // 메소 비용(rp-prob-timestone-meso-1028): 부위 이름 순 · 레벨마다 C|lvupMeso|부위|레벨|mesoCost(빈 칸 = 0 · 내림) + C|lvupMesoCurve
+  for (const slot of slots) {
+    let n = 0;
+    while (rows[slot + ":" + (n + 1)]) n++;
+    const top = Math.min(LV.MaxLv, n);
+    for (let lv = 1; lv <= top; lv++) out.push(`C|lvupMeso|${slot}|${lv}|${Math.floor(num(rows[slot + ":" + lv].mesoCost))}`);
+  }
+  out.push(`C|lvupMesoCurve|${LV.MesoCurve}`);
+  return out;
 }
 
 if (require.main === module) {

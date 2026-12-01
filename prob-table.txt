@@ -631,6 +631,15 @@ B|vonleon_ani|sc_earring_ms_60|180000
 B|vonleon_ani|sc_ring_ms_100|180000
 B|vonleon_ani|sc_ring_ms_10|180000
 B|vonleon_ani|sc_ring_ms_60|180000
+B|vonleon|boss_scbox_d30|84000
+B|vonleon|boss_scbox_d70|280000
+B|vonleon|eq_glove_130|260000
+B|vonleon|eq_overall_130|260000
+B|vonleon|eq_shoes_130|260000
+B|vonleon|eq_weapon_130|260000
+B|vonleon|sc_cape_ms_100|200000
+B|vonleon|sc_cape_ms_10|200000
+B|vonleon|sc_cape_ms_60|200000
 B|zakum_h|2048001|25000
 B|zakum_h|2048002|25000
 B|zakum_h|boss_scbox_d30|105000

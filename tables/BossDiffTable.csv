@@ -67,7 +67,10 @@ pqboss_poisongolem,H,eq_weapon_120:1:20|eq_earring_120:1:6|sc_belt_ms_100:1:20|s
 pqboss_frankenroid,H,eq_weapon_120:1:20|eq_earring_120:1:6|sc_belt_ms_100:1:20|sc_belt_ms_60:1:20|sc_belt_ms_10:1:20|sc_shield_pm_100:1:20|sc_shield_pm_60:1:20|sc_shield_pm_10:1:20|sc_belt_ms_d70:1:20|sc_shield_pm_d70:1:8|sc_belt_ms_d30:1:2.8|sc_shield_pm_d30:1:2.8,1
 animalshow_targa,N,,
 animalshow_scarlion,N,,
+animalshow_targa,H,eq_weapon_120:1:20|eq_earring_120:1:6|sc_belt_ms_100:1:20|sc_belt_ms_60:1:20|sc_belt_ms_10:1:20|sc_shield_pm_100:1:20|sc_shield_pm_60:1:20|sc_shield_pm_10:1:20|eq_weapon_130:1:3|eq_overall_130:1:3|eq_glove_130:1:3|eq_shoes_130:1:3|eq_ring_130:1:10|boss_scbox_d70:1:52|boss_scbox_d30:1:15.2,
+animalshow_scarlion,H,eq_weapon_120:1:20|eq_earring_120:1:6|sc_belt_ms_100:1:20|sc_belt_ms_60:1:20|sc_belt_ms_10:1:20|sc_shield_pm_100:1:20|sc_shield_pm_60:1:20|sc_shield_pm_10:1:20|eq_weapon_130:1:3|eq_overall_130:1:3|eq_glove_130:1:3|eq_shoes_130:1:3|eq_pendant_130:1:10|boss_scbox_d70:1:52|boss_scbox_d30:1:15.2,
 kcgolem,N,,
+kcgolem,H,eq_weapon_120:1:20|eq_earring_120:1:6|eq_ring_120:1:6|sc_cape_ms_100:1:20|sc_cape_ms_60:1:20|sc_cape_ms_10:1:20|eq_weapon_130:1:3|eq_overall_130:1:3|eq_glove_130:1:3|eq_shoes_130:1:3|eq_belt_130:1:10|boss_scbox_d70:1:52|boss_scbox_d30:1:18,
 soloboss_dodo,H,eq_pendant_120:1:10|eq_weapon_120:1:2|eq_overall_120:1:1|eq_glove_120:1:1|eq_shoes_120:1:1|eq_cape_120:1:1|boss_scbox_d70:1:28|boss_scbox_d30:1:11.2,
 soloboss_lilynoch,H,eq_belt_120:1:10|eq_weapon_120:1:2|eq_overall_120:1:1|eq_glove_120:1:1|eq_shoes_120:1:1|eq_cape_120:1:1|boss_scbox_d70:1:28|boss_scbox_d30:1:11.2,
 soloboss_lyka,H,eq_ring_120:1:10|eq_weapon_120:1:2|eq_overall_120:1:1|eq_glove_120:1:1|eq_shoes_120:1:1|eq_cape_120:1:1|boss_scbox_d70:1:28|boss_scbox_d30:1:11.2,

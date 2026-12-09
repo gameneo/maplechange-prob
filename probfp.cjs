@@ -16,6 +16,8 @@
 //     C|myhuntTierDrop<단계>|<배율 ×1000> (전체만) · M|rare_t<단계>|<아이템>|<ppm>|0 (전체 + 주문서 — 창 단계별 줄 · ppm = rate × 배율 ÷ 1000 × dropRate) · 줄 모양 같아 버전 그대로
 //   rp-myhunt250-1112(장부 8474): 나만의 사냥터 4단계(레벨 250) = 단계 4 C·M|rare_t4 줄(배율 = hunt250 HP ÷ hunt200 HP · 1~1.5로 자름 · 1보다 큼) +
 //     M|<kind>_t4|<아이템>|<ppm>|<고르는 개수> = MyHuntDropTable tier 칸 4 줄(4단계에만 고르는 120제 장비·펫 장비 주문서 · ppm = rate × dropRate — 4단계 배율은 C 줄) · 줄 모양 같아 버전 그대로
+//   rp-myhunt5-prob(장부 9762·9764): 나만의 사냥터 5단계(레벨 270) = 단계 5 C·M|rare_t5 줄(배율 = hunt270 HP ÷ hunt200 HP · 1~T5_DROP_MAX로 자름) +
+//     M|<kind>_t5|… = tier 칸 4 줄 그대로 한 번 더(5단계 드롭 고르기 = 4단계 묶음 · 5단계 배율은 C 줄) · hunt270 줄이 없으면 5단계 줄 0 · 줄 모양 같아 버전 그대로
 //   rp-prob-nodrop(오너 2026-09-30): 게임 창 = 주문서·캐시 확률만, 몬스터·보스 드롭 확률은 길라잡이에 → 드롭 줄은 전체 지문(이 저장소)에만.
 //   강화 기능 줄(아래 F·R·L·E·V·C 종류) = 그 기능이 열린 판에서만 게임이 붙임 — F·R·L·E 줄이 붙으면 판 이름 mc-prob-v5 · mc-prob-scroll-v4 ·
 //     V 줄이 붙으면 mc-prob-v6 · mc-prob-scroll-v5(게임 ProbLogic.Version·ScrollVersion과 같음 · 새 줄은 전부 창 [주문서] 탭 끝 묶음이라 주문서 지문에도 들어감)
@@ -165,12 +167,16 @@ function build() {
   for (const r of csv("MobSpecTable")) if (r.id) specHp[r.id] = num(r.hp);
   // rp-myhunt250-1112: 4단계 = hunt250 줄 HP 비율(MyHuntLogic.DropMulOf 4 — 1~T4DropMax 1.5로 자름 · 1보다 큰 배율도 줄) · 배율 1000(= 3단계) = 줄 없음
   const T4_DROP_MAX = 1.5;
+  // rp-myhunt5-prob(장부 9762·9764): 5단계 = hunt270 줄 HP 비율(MyHuntLogic.DropMulOf 5 — 1~T5DropMax로 자름) · 4단계 다음 차례
+  //   rp-myhunt5-core(장부 9770 «가» — 체력 6배 · 한 마리 드롭·초기화권 4단계 대비 3배): 위 끝 4.5(= 4단계 1.5 × 3 · hunt270 HP 비율 9보다 작아 배율 = 4.5 = 공시 4500)
+  const T5_DROP_MAX = 4.5;
+  const UP = { 4: ["hunt250", T4_DROP_MAX], 5: ["hunt270", T5_DROP_MAX] };
   const tiers = [];
-  for (const t of [1, 2, 4]) {
+  for (const t of [1, 2, 4, 5]) {
     const base = specHp.hunt200;
-    const hp = t === 4 ? specHp.hunt250 : specHp["hunt200t" + t];
+    const hp = UP[t] ? specHp[UP[t][0]] : specHp["hunt200t" + t];
     if (!(base > 0) || hp === undefined) continue;
-    const r = t === 4 ? Math.max(1, Math.min(T4_DROP_MAX, hp / base)) : Math.max(0, Math.min(1, hp / base));
+    const r = UP[t] ? Math.max(1, Math.min(UP[t][1], hp / base)) : Math.max(0, Math.min(1, hp / base));
     const m = Math.floor(r * 1000 + 0.5);
     if (m > 0 && m !== 1000) tiers.push({ t, m });
   }
@@ -185,6 +191,8 @@ function build() {
     const kindName = (r.tier || "") === "4" ? `${r.kind}_t4` : r.kind;
     const line = `M|${kindName}|${r.itemId}|${ppm(num(r.rate) * mul)}|${mhPick[r.kind]}`;
     rows.push(line);
+    // rp-myhunt5-prob: 5단계 드롭 고르기 = 4단계 묶음 그대로 → tier 칸 4 줄을 _t5로 한 번 더(5단계 줄이 있을 때만 · ProbLogic과 같음)
+    if ((r.tier || "") === "4" && tiers.some((tm) => tm.t === 5)) rows.push(`M|${r.kind}_t5|${r.itemId}|${ppm(num(r.rate) * mul)}|${mhPick[r.kind]}`);
     if (r.kind === "rare") srows.push(line);
     // 귀한 드롭 단계 줄(아래 tiers) — 1·2단계 복제 = 확률 × 단계 배율 · 창 [주문서] 탭 끝 단계별 줄이라 주문서 지문에도
     if (r.kind === "rare") {

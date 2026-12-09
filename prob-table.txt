@@ -678,6 +678,7 @@ C|lvupMinTier|120
 C|myhuntTierDrop1|250
 C|myhuntTierDrop2|500
 C|myhuntTierDrop4|1500
+C|myhuntTierDrop5|4500
 C|starforceK|12000
 C|starforceLvRef|120
 C|starforceMinCost|1000
@@ -1563,6 +1564,11 @@ M|eq_t4|eq_glove_120|20|3
 M|eq_t4|eq_overall_120|20|3
 M|eq_t4|eq_shoes_120|20|3
 M|eq_t4|eq_weapon_120|20|3
+M|eq_t5|eq_cape_120|20|3
+M|eq_t5|eq_glove_120|20|3
+M|eq_t5|eq_overall_120|20|3
+M|eq_t5|eq_shoes_120|20|3
+M|eq_t5|eq_weapon_120|20|3
 M|eq|eq_cape_110|1000|3
 M|eq|eq_glove_110|1000|3
 M|eq|eq_overall_110|1000|3
@@ -1575,8 +1581,10 @@ M|pot|2022003|7500|0
 M|rare_t1|mc_bossreset_tr|6|0
 M|rare_t2|mc_bossreset_tr|11|0
 M|rare_t4|mc_bossreset_tr|33|0
+M|rare_t5|mc_bossreset_tr|100|0
 M|rare|mc_bossreset_tr|22|0
 M|sc100_t4|2048000|10|1
+M|sc100_t5|2048000|10|1
 M|sc100|sc_cap_ms_100|1500|1
 M|sc100|sc_cape_ms_100|1500|1
 M|sc100|sc_glove_pm_100|1500|1
@@ -1585,6 +1593,7 @@ M|sc100|sc_shield_pm_100|1500|1
 M|sc100|sc_shoes_ms_100|1500|1
 M|sc100|sc_weapon_pm_100|1500|1
 M|sc10_t4|2048002|10|1
+M|sc10_t5|2048002|10|1
 M|sc10|sc_cap_ms_10|1500|1
 M|sc10|sc_cape_ms_10|1500|1
 M|sc10|sc_glove_pm_10|1500|1
@@ -1593,6 +1602,7 @@ M|sc10|sc_shield_pm_10|1500|1
 M|sc10|sc_shoes_ms_10|1500|1
 M|sc10|sc_weapon_pm_10|1500|1
 M|sc60_t4|2048001|10|1
+M|sc60_t5|2048001|10|1
 M|sc60|sc_cap_ms_60|1500|1
 M|sc60|sc_cape_ms_60|1500|1
 M|sc60|sc_glove_pm_60|1500|1

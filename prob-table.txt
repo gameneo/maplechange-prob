@@ -375,6 +375,16 @@ B|pianus|eq_overall_120|14125
 B|pianus|eq_ring_120|37500
 B|pianus|eq_weapon_120|72875
 B|pianus|sc_earring_ms_60|75000
+B|pinkbean_h|boss_scbox_d30|112000
+B|pinkbean_h|boss_scbox_d70|280000
+B|pinkbean_h|eq_cape_130|200000
+B|pinkbean_h|eq_earring_130|60000
+B|pinkbean_h|eq_glove_130|200000
+B|pinkbean_h|eq_overall_135|260000
+B|pinkbean_h|eq_ring_130|60000
+B|pinkbean_h|eq_shoes_130|200000
+B|pinkbean_h|eq_weapon_135|1000000
+B|pinkbean_h|eq_weapon_135|300000
 B|pinkbean|2048001|25000
 B|pinkbean|2048002|25000
 B|pinkbean|boss_scbox_d30|112000
